@@ -2427,6 +2427,7 @@ export default function editHandler(options, v) {
     preselectFeature,
     undo,
     redo,
-    abortSession
+    abortSession,
+    onDisable
   });
 }
