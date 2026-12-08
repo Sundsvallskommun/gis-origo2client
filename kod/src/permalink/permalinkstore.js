@@ -26,13 +26,16 @@ permalinkStore.getSaveLayers = function getSaveLayers(layers, viewer) {
     if (layer.get('thematicStyling')) {
       const styleName = layer.get('styleName');
       let style = viewer.getStyles()[styleName];
-      if (layer.get('type') !== 'WMS') {
-        getActiveThemes(style);
-      } else if (layer.get('type') === 'WMS' && layer.get('hasThemeLegend')) {
-        style = viewer.getStyles()[styleName][0].thematic.map(obj => [obj]);
-        getActiveThemes(style);
+      if (layer.get('type') === 'WMS') {
+        // The WMS theme rules are fetched when the legend is first rendered. Until then there is nothing to
+        // save, and an empty th would turn every theme off when the link is opened.
+        const thematic = layer.get('hasThemeLegend') ? style?.[0]?.thematic : undefined;
+        style = thematic?.length ? thematic.map(obj => [obj]) : undefined;
       }
-      saveLayer.th = activeThemes.join('~');
+      if (Array.isArray(style)) {
+        getActiveThemes(style);
+        saveLayer.th = activeThemes.join('~');
+      }
     }
     // Only save expanded state when it has been set in the config or by the user, to keep the link short
     if (layer.get('expanded') !== undefined) saveLayer.expLeg = layer.get('expanded') ? 1 : 0;

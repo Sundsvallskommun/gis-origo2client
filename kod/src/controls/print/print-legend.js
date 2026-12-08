@@ -231,7 +231,7 @@ const LayerRow = function LayerRow(options) {
     json.Legend.forEach(currLayer => {
       let currLayerName = currLayer.layerName;
       currLayer.rules.forEach(currRule => {
-        if (!(layer.get('thematicStyling')) || thematicStyle[0]?.thematic[index]?.visible) {
+        if (!(layer.get('thematicStyling')) || thematicStyle?.[0]?.thematic?.[index]?.visible) {
           let layerImageUrl;
           if (isLayerGroup) {
             // This is layer group and the contained layer is most likely not known to us,
