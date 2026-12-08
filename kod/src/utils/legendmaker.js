@@ -291,6 +291,7 @@ async function setIcon(src, cmp, styleRules, layer, viewer, clickable) {
   const style = viewer.getStyle(styleName);
   const activeThemes = layer.get('activeThemes');
   const hasThemeLegend = layer.get('hasThemeLegend');
+  if (!style?.[0]) return;
   if (!style[0].thematic || style[0].thematic.length === 0) {
     if (!thematicPromises.has(styleName)) {
       const promise = (async () => {
@@ -299,7 +300,8 @@ async function setIcon(src, cmp, styleRules, layer, viewer, clickable) {
         const searchParams = new URLSearchParams(paramsString);
         const response = await fetch(src.icon.json);
         const jsonData = await response.json();
-        jsonData.Legend[0].rules.forEach(row => {
+        const rules = jsonData?.Legend?.[0]?.rules ?? [];
+        rules.forEach(row => {
           searchParams.set('FORMAT', 'image/png');
           searchParams.set('RULE', row.name);
           const imgUrl = decodeURIComponent(searchParams.toString());
@@ -324,13 +326,20 @@ async function setIcon(src, cmp, styleRules, layer, viewer, clickable) {
       })();
       thematicPromises.set(styleName, promise);
     }
-    await thematicPromises.get(styleName);
+    try {
+      await thematicPromises.get(styleName);
+    } catch (error) {
+      // Let a later render try again instead of keeping the failed request
+      thematicPromises.delete(styleName);
+      console.warn(`Could not load the thematic legend for ${styleName}`, error);
+    }
   }
 
   const cmps = [];
+  const thematic = style[0].thematic ?? [];
 
-  for (let index = 0; index < style[0].thematic.length; index += 1) {
-    const rule = style[0].thematic[index];
+  for (let index = 0; index < thematic.length; index += 1) {
+    const rule = thematic[index];
     let label = rule.label || '';
     const svgIcon = renderSvgIcon([rule], { opacity: 1 });
     const elCmps = [];
