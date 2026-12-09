@@ -154,7 +154,16 @@ const Origo = function Origo(configPath, options = {}) {
           origo.dispatch('load', viewer);
         });
       })
-      .catch(error => console.error(error));
+      .catch((error) => {
+        console.error(error);
+        if (error && error.name === 'MapStateNotFoundError') {
+          const localization = origoControls.Localization({ localeId: 'sv-SE' });
+          const loc = new URLSearchParams(window.location.search).get('loc');
+          if (loc) localization.setLocale(loc);
+          const message = localization.getStringByKeys({ targetParentKey: 'sharemap', targetKey: 'mapStateNotFound' });
+          renderError('mapState', options.target || origoConfig.target, message);
+        }
+      });
   };
   // Add a listener to handle a new sharemap when using hash format.
   window.addEventListener('hashchange', (ev) => {

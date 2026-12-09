@@ -98,10 +98,28 @@ export default (() => ({
       const throwMessage = 'No saveOnServerServiceEndPoint defined';
       throw throwMessage;
     } else {
+      const notFoundError = (cause) => {
+        const error = new Error(`Could not load map state '${mapStateId}'`, { cause });
+        error.name = 'MapStateNotFoundError';
+        return error;
+      };
+      // mapStateId comes from the page URL. Only accept plain ids so it can't
+      // change the path or query of the request to the service endpoint.
+      if (!/^[A-Za-z0-9_-]+$/.test(mapStateId)) {
+        return Promise.reject(notFoundError('Invalid mapStateId'));
+      }
+      const id = encodeURIComponent(mapStateId);
       const url = loadMapStateIdMethod === 'query'
-        ? `${saveOnServerServiceEndPoint}?mapStateId=${mapStateId}`
-        : `${saveOnServerServiceEndPoint}/${mapStateId}`;
-      return fetch(url).then(response => response.json())
+        ? `${saveOnServerServiceEndPoint}?mapStateId=${id}`
+        : `${saveOnServerServiceEndPoint}/${id}`;
+      return fetch(url)
+        .catch((e) => { throw notFoundError(e); })
+        .then((response) => {
+          if (!response.ok) {
+            throw notFoundError(`${response.status} ${response.statusText}`);
+          }
+          return response.json().catch((e) => { throw notFoundError(e); });
+        })
         .then((data) => {
           const mapObj = {};
           Object.keys(data).forEach(key => {

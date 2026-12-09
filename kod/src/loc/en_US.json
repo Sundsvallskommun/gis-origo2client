@@ -77,7 +77,8 @@
         "sharemap": {
             "title": "Share map",
             "linkToMap": "Link to map",
-            "shareMapInstruction": "Copy and paste the link in order to share the map"
+            "shareMapInstruction": "Copy and paste the link in order to share the map",
+            "mapStateNotFound": "The shared map could not be found. The link may be incorrect or too old."
         },
         "print": {
             "title": "Print",
