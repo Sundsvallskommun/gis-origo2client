@@ -101,7 +101,19 @@ export default (() => ({
       const url = loadMapStateIdMethod === 'query'
         ? `${saveOnServerServiceEndPoint}?mapStateId=${mapStateId}`
         : `${saveOnServerServiceEndPoint}/${mapStateId}`;
-      return fetch(url).then(response => response.json())
+      const notFoundError = (cause) => {
+        const error = new Error(`Could not load map state '${mapStateId}' from ${url}`, { cause });
+        error.name = 'MapStateNotFoundError';
+        return error;
+      };
+      return fetch(url)
+        .catch((e) => { throw notFoundError(e); })
+        .then((response) => {
+          if (!response.ok) {
+            throw notFoundError(`${response.status} ${response.statusText}`);
+          }
+          return response.json().catch((e) => { throw notFoundError(e); });
+        })
         .then((data) => {
           const mapObj = {};
           Object.keys(data).forEach(key => {

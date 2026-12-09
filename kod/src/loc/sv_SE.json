@@ -77,7 +77,8 @@
         "sharemap": {
             "title": "Dela karta",
             "linkToMap": "Länk till karta",
-            "shareMapInstruction": "Kopiera och klistra in länken för att dela kartan."
+            "shareMapInstruction": "Kopiera och klistra in länken för att dela kartan.",
+            "mapStateNotFound": "Den delade kartan kunde inte hittas. Länken kan vara felaktig eller för gammal."
         },
         "print": {
             "title": "Skriv ut",
